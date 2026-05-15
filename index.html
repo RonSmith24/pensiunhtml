@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>PensiunID – Kalkulator BPJS Ketenagakerjaan</title>
-  <meta name="description" content="Hitung manfaat pensiun karyawan secara otomatis berdasarkan regulasi BPJS Ketenagakerjaan. JP Bulanan, JHT, semua skenario pensiun." />
+  <meta name="description" content="Hitung manfaat pensiun Karyausahawan secara otomatis berdasarkan regulasi BPJS Ketenagakerjaan. JP Bulanan, JHT, semua skenario pensiun." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
@@ -18,12 +18,13 @@
       <span class="logo-icon">⚖</span>
       <div>
         <div class="logo-title">PENSIUN<span class="logo-accent">ID</span></div>
-        <div class="logo-sub">Kalkulator BPJS Ketenagakerjaan</div>
+        <div class="logo-sub">Simulasi Perhitungan Pensiunan Babada</div>
+        <div class="logo-sub"><small>Developed by: <b>Ronald Smith</b></small></div>
       </div>
     </a>
     <nav class="header-nav">
       <a href="#kalkulator" class="nav-link">Kalkulator</a>
-      <a href="#daftar" class="nav-link">Daftar Karyawan</a>
+      <a href="#daftar" class="nav-link">Daftar Karyausahawan</a>
       <a href="#panduan" class="nav-link">Panduan</a>
       <button class="btn-export" onclick="exportCSV()">⬇ Ekspor CSV</button>
     </nav>
@@ -33,7 +34,7 @@
   </div>
   <div class="mobile-nav" id="mobileNav">
     <a href="#kalkulator" onclick="toggleMenu()">Kalkulator</a>
-    <a href="#daftar" onclick="toggleMenu()">Daftar Karyawan</a>
+    <a href="#daftar" onclick="toggleMenu()">Daftar Karyausahawan</a>
     <a href="#panduan" onclick="toggleMenu()">Panduan</a>
     <button onclick="exportCSV();toggleMenu()">⬇ Ekspor CSV</button>
   </div>
@@ -44,7 +45,7 @@
   <div class="hero-bg-grid"></div>
   <div class="hero-content">
     <div class="hero-badge">PP No. 45/2015 &amp; PP No. 46/2015</div>
-    <h1 class="hero-title">Hitung Manfaat<br/><em>Pensiun Karyawan</em><br/>Secara Otomatis</h1>
+    <h1 class="hero-title">Hitung Manfaat<br/><em>Pensiun Karyausahawan</em><br/>Secara Otomatis</h1>
     <p class="hero-desc">Berdasarkan regulasi BPJS Ketenagakerjaan. Hitung JP Bulanan, JHT, pensiun dipercepat, cacat total, dan manfaat ahli waris — langsung di browser, tanpa kirim data ke server.</p>
     <div class="hero-cta">
       <a href="#kalkulator" class="btn-primary">Mulai Hitung →</a>
@@ -52,7 +53,7 @@
     </div>
   </div>
   <div class="hero-stats">
-    <div class="stat-card"><div class="stat-num" id="statTotal">0</div><div class="stat-label">Karyawan Tercatat</div></div>
+    <div class="stat-card"><div class="stat-num" id="statTotal">0</div><div class="stat-label">Karyausahawan Tercatat</div></div>
     <div class="stat-card"><div class="stat-num" id="statNormal">0</div><div class="stat-label">Pensiun Normal</div></div>
     <div class="stat-card"><div class="stat-num" id="statTerlambat">0</div><div class="stat-label">Sudah Lewat Usia</div></div>
     <div class="stat-card"><div class="stat-num" id="statDipercepat">0</div><div class="stat-label">Bisa Dipercepat</div></div>
@@ -63,8 +64,8 @@
 <section class="section" id="kalkulator">
   <div class="container">
     <div class="section-label">Formulir Input</div>
-    <h2 class="section-title">Data Karyawan</h2>
-    <p class="section-desc">Isi data karyawan di bawah. Semua perhitungan dilakukan otomatis berdasarkan regulasi BPJS TK.</p>
+    <h2 class="section-title">Data Karyausahawan</h2>
+    <p class="section-desc">Isi data Karyausahawan di bawah. Semua perhitungan dilakukan otomatis berdasarkan regulasi BPJS TK.</p>
 
     <div class="form-card">
       <div class="form-grid">
@@ -74,7 +75,7 @@
             <input type="text" id="fNama" placeholder="Contoh: Budi Santoso" autocomplete="off"/>
           </div>
           <div class="form-group">
-            <label>NIK / ID Karyawan <span class="req">*</span></label>
+            <label>NIK / ID Karyausahawan <span class="req">*</span></label>
             <input type="text" id="fNIK" placeholder="Contoh: EMP-001" />
           </div>
           <div class="form-group">
@@ -117,6 +118,14 @@
               <option value="Anuitas">Anuitas (Bulanan)</option>
             </select>
           </div>
+          <div class="form-group">
+            <label>Pengembangan JHT</label>
+            <select id="fPengembangan" placeholder="Pilih Pengembangan JHT">
+              <option value="3">3%</option>
+              <option value="6">6%</option>
+              <option value="12">12%</option>
+            </select>
+          </div>
         </div>
       </div>
 
@@ -145,8 +154,8 @@
 <section class="section section-alt" id="daftar">
   <div class="container">
     <div class="section-label">Data Tersimpan</div>
-    <h2 class="section-title">Daftar Karyawan</h2>
-    <p class="section-desc">Semua karyawan yang telah diinput. Data tersimpan di browser Anda secara lokal (localStorage).</p>
+    <h2 class="section-title">Daftar Karyausahawan</h2>
+    <p class="section-desc">Semua Karyausahawan yang telah diinput. Data tersimpan di browser Anda secara lokal (localStorage).</p>
 
     <div class="table-toolbar">
       <input type="text" class="search-input" id="searchInput" placeholder="🔍  Cari nama, NIK, jabatan..." oninput="renderTable()" />
@@ -175,6 +184,7 @@
             <th>Gaji Pokok</th>
             <th>JP Bulanan</th>
             <th>Est. Saldo JHT</th>
+            <th>Pengembangan JHT</th>
             <th>Total Manfaat</th>
             <th>Aksi</th>
           </tr>
@@ -184,8 +194,8 @@
     </div>
     <div id="emptyState" class="empty-state" style="display:none">
       <div class="empty-icon">👥</div>
-      <div>Belum ada data karyawan</div>
-      <small>Isi formulir di atas untuk menambahkan karyawan</small>
+      <div>Belum ada data Karyausahawan</div>
+      <small>Isi formulir di atas untuk menambahkan Karyausahawan</small>
     </div>
   </div>
 </section>
@@ -201,7 +211,7 @@
         <summary>📐 Rumus Masa Kerja &amp; Usia</summary>
         <div class="accordion-body">
           <div class="formula-box">
-            <div class="formula-item"><span class="formula-label">Usia Karyawan</span><code>= Tanggal Hari Ini − Tanggal Lahir (tahun penuh)</code></div>
+            <div class="formula-item"><span class="formula-label">Usia Karyausahawan</span><code>= Tanggal Hari Ini − Tanggal Lahir (tahun penuh)</code></div>
             <div class="formula-item"><span class="formula-label">Masa Kerja</span><code>= Tanggal Hari Ini − Tanggal Masuk Kerja (tahun penuh)</code></div>
             <div class="formula-item"><span class="formula-label">Sisa ke Pensiun</span><code>= MAX(0, 57 − Usia Saat Ini)</code></div>
           </div>
@@ -225,7 +235,7 @@
         <summary>🏦 Rumus JHT (Jaminan Hari Tua)</summary>
         <div class="accordion-body">
           <div class="formula-box">
-            <div class="formula-item"><span class="formula-label">Iuran JHT/Bulan</span><code>= 5,7% × Gaji Pokok (Pemberi Kerja 3,7% + Karyawan 2%)</code></div>
+            <div class="formula-item"><span class="formula-label">Iuran JHT/Bulan</span><code>= 5,7% × Gaji Pokok (Pemberi Kerja 3,7% + Karyausahawan 2%)</code></div>
             <div class="formula-item"><span class="formula-label">Estimasi Saldo JHT</span><code>= Iuran × [((1 + 6%/12)^(MK×12) − 1) / (6%/12)]</code><small>Future Value anuitas, bunga pengembangan 6%/tahun</small></div>
           </div>
           <div class="info-box">📌 <strong>Regulasi:</strong> PP No. 46 Tahun 2015 Pasal 9</div>
@@ -263,7 +273,7 @@
               <tr><td>Batas Gaji JP</td><td>Rp 9.559.600</td><td>BPJS TK 2024</td></tr>
               <tr><td>Faktor Anuitas</td><td>15 tahun</td><td>Standar aktuaria</td></tr>
               <tr><td>Iuran JHT Pemberi Kerja</td><td>3,7%</td><td>PP 46/2015 Ps.9</td></tr>
-              <tr><td>Iuran JHT Karyawan</td><td>2,0%</td><td>PP 46/2015 Ps.9</td></tr>
+              <tr><td>Iuran JHT Karyausahawan</td><td>2,0%</td><td>PP 46/2015 Ps.9</td></tr>
               <tr><td>Bunga Pengembangan JHT</td><td>6%/tahun</td><td>Asumsi</td></tr>
               <tr><td>Reduksi Dipercepat</td><td>4%/tahun</td><td>Standar aktuaria</td></tr>
               <tr><td>Manfaat Ahli Waris</td><td>50% dari JP</td><td>PP 46/2015</td></tr>
@@ -300,6 +310,7 @@
     <div class="footer-bottom">
       <span>© 2025 PensiunID — Kalkulator BPJS Ketenagakerjaan</span>
       <span>Data lokal · Privasi terjaga · Open Source</span>
+      <span>Developed by: <b>Ronald Smith</b></span>
     </div>
   </div>
 </footer>

@@ -18,7 +18,7 @@ const CFG = {
   FAKTOR_ANUITAS:        15,    // 15 tahun
   JHT_PEMBERI:        0.037,    // 3,7%
   JHT_KARYAWAN:       0.020,    // 2,0%
-  BUNGA_JHT:          0.060,    // 6%/tahun
+  BUNGA_JHT_DEFAULT:          0.060,    // 6%/tahun
   REDUKSI_DIPERCEPAT: 0.040,    // 4%/tahun
   JAMINAN_CACAT_BULAN:   25,    // 25 bulan upah
   PCT_AHLI_WARIS:      0.50,    // 50%
@@ -67,6 +67,9 @@ function hitungPensiun(k) {
   const mk     = hitungSelisihTahun(k.tglMasuk, ref);
   const gaji   = k.gajiPokok;
 
+  // pengembangan dari data karyawan, fallback ke default CFG
+  const bungaJHT = (k.pengembangan !== undefined) ? k.pengembangan : CFG.BUNGA_JHT_DEFAULT;
+
   // Status pensiun
   let status;
   if      (usia >= CFG.USIA_PENSIUN_NORMAL + 3)  status = 'terlambat';
@@ -95,7 +98,7 @@ function hitungPensiun(k) {
 
   // JHT
   const iuranJHTPerBulan = (CFG.JHT_PEMBERI + CFG.JHT_KARYAWAN) * gaji;
-  const r = CFG.BUNGA_JHT / 12;
+  const r = bungaJHT / 12;
   const n = mk * 12;
   const saldoJHT = (mk === 0) ? 0 : iuranJHTPerBulan * ((Math.pow(1 + r, n) - 1) / r);
 
@@ -260,6 +263,9 @@ function tambahKaryawan() {
     errEl.textContent = `⚠ NIK "${nik}" sudah ada dalam daftar.`; return;
   }
 
+  // AMBIL VALUE LANGSUNG DARI FORM SAAT INI
+  const pengembanganVal = parseFloat(document.getElementById('fPengembangan').value) / 100;
+
   const k = {
     id: Date.now(),
     nama, nik,
@@ -270,6 +276,7 @@ function tambahKaryawan() {
     jabatan, divisi,
     noBPJS: bpjs,
     jenisBayar: bayar,
+    pengembangan: pengembanganVal,
   };
 
   karyawanList.push(k);
@@ -290,6 +297,7 @@ function resetForm() {
     document.getElementById(id).value = '';
   });
   document.getElementById('fBayar').value = 'Lump Sum';
+  document.getElementById('fPengembangan').value = '6';
   document.getElementById('formError').textContent = '';
 }
 
@@ -427,6 +435,7 @@ function renderTable() {
       <td style="font-weight:500">${formatRp(h.gaji)}</td>
       <td style="color:var(--accent);font-weight:600">${formatRp(h.jpBulanan)}</td>
       <td>${formatRp(h.saldoJHT)}</td>
+      <td style="text-align:center;font-weight:600;color:var(--blue)">${formatPersen(k.pengembangan)}</td>
       <td style="color:var(--green);font-weight:700">${formatRp(h.totalLumpSum)}</td>
       <td>
         <button class="btn-view" onclick="lihatDetail(${k.id})">Detail</button>
@@ -528,6 +537,24 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Escape') closeModal();
 });
 
+// 🔧 MIGRASI: Fix data lama yang mungkin masih string/persen
+karyawanList = karyawanList.map(k => {
+  if (typeof k.pengembangan === 'string') {
+    // Kalau masih tersimpan sebagai "3", "6", atau "12"
+    k.pengembangan = parseFloat(k.pengembangan) / 100;
+  } else if (!k.pengembangan) {
+    // Kalau gak ada sama sekali, kasih default 6%
+    k.pengembangan = 0.06;
+  }
+  return k;
+});
+simpanData(); // Update localStorage dengan format baru
+
 // ── INIT ─────────────────────────────────────────────
 updateStats();
 renderTable();
+
+function formatPersen(desimal) {
+  if (desimal === undefined || desimal === null) return '6%'; // default
+  return Math.round(desimal * 100) + '%';
+}
